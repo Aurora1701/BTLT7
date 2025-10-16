@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Cau9</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+<h3>Personal Information</h3>
+
+<form id="infoForm">
+  Enter name*: <input type="text" id="name"><br><br>
+
+  Sex*: 
+  <input type="radio" name="sex" value="Male">Male
+  <input type="radio" name="sex" value="Female">Female<br><br>
+
+  Enter email address*: <input type="text" id="email"><br><br>
+
+  Enter birthday (MM/DD/YYYY)*: <input type="text" id="birthday"><br><br>
+
+  Enter street address (line 1)*: <input type="text" id="address"><br><br>
+
+  Enter city*: <input type="text" id="city"><br><br>
+
+  Select a region*: 
+  <select id="region">
+    <option value="">--Select--</option>
+    <option value="A">VietNam</option>
+  </select><br><br>
+
+  Enter 5-digit ZIP code*: <input type="text" id="zip"><br><br>
+
+  <button type="button" id="finish">Finished</button>
+  <button type="button" id="clear">Clear</button>
+</form>
+
+<div id="error" style="color:red; margin-top:10px;"></div>
+
+<script>
+$(document).ready(function() {
+
+  function showError(msg, isSuccess = false) {
+    $("#error")
+      .css("color", isSuccess ? "green" : "red")
+      .html(msg);
+  }
+
+  $("#clear").click(function() {
+    $("#infoForm")[0].reset();
+    $("#error").html("");
+  });
+
+  $("#finish").click(function() {
+    let errors = [];
+
+    let name = $("#name").val().trim();
+    let sex = $("input[name='sex']:checked").val();
+    let email = $("#email").val().trim();
+    let birthday = $("#birthday").val().trim();
+    let address = $("#address").val().trim();
+    let city = $("#city").val().trim();
+    let region = $("#region").val();
+    let zip = $("#zip").val().trim();
+
+    if (!name || !sex || !email || !birthday || !address || !city || !region || !zip) {
+      errors.push("⚠️ Không được để trống các ô có dấu *");
+    }
+
+    let emailPattern = /^[^@]+@[^@]+\.[^@]+$/;
+    if (email && !emailPattern.test(email)) {
+      errors.push("⚠️ Email không hợp lệ");
+    }
+
+    let datePattern = /^(0?[1-9]|1[0-2])[\/\-](0?[1-9]|[12][0-9]|3[01])[\/\-](\d{4})$/;
+    if (birthday && !datePattern.test(birthday)) {
+      errors.push("⚠️ Ngày sinh không hợp lệ (định dạng MM/DD/YYYY)");
+    } else if (birthday) {
+      let [month, day, year] = birthday.includes("/") ? birthday.split("/") : birthday.split("-");
+      year = parseInt(year);
+      let nowYear = new Date().getFullYear();
+      if (year >= nowYear || month < 1 || month > 12 || day < 1 || day > 31) {
+        errors.push("⚠️ Ngày sinh không hợp lệ");
+      }
+    }
+
+    if (zip && !/^\d{5}$/.test(zip)) {
+      errors.push("⚠️ Zip code phải có đúng 5 chữ số");
+    }
+
+    if (errors.length > 0) {
+      showError(errors.join("<br>"));
+    } else {
+      showError("✅ Đã nhập thành công", true);
+    }
+  });
+
+});
+</script>
+
+</body>
+</html>
